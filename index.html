@@ -595,6 +595,15 @@ const kick=e=>{if(e.target&&e.target.closest&&e.target.closest('.rp,.rn,#tlist,#
 addEventListener('pointerdown',kick,true);addEventListener('keydown',kick,true);
 au.src='music/'+TRK[ti][1]+'.mp3';au.volume=vol;au.play().then(()=>{removeEventListener('pointerdown',kick,true);removeEventListener('keydown',kick,true);rUI()}).catch(()=>{});
 const oldStart=start;start=function(m){oldStart(m);radioOn()};
+/* silence everything when the player leaves: tab hidden, app switched, browser closed or phone locked.
+   (iPhones keep 'playback' audio going in the background unless we stop it.) Music picks back up on return
+   unless the player had paused it themselves. */
+let bgOff=false;
+function bgStop(){if(au.src&&!au.paused){bgOff=true;au.pause()}stopDJ();if(AC&&AC.state=='running')AC.suspend().catch(()=>{})}
+function bgBack(){if(document.hidden)return;if(AC&&AC.state=='suspended')AC.resume().catch(()=>{});if(bgOff){bgOff=false;if(!userPaused)au.play().then(rUI).catch(()=>{})}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)bgStop();else bgBack()});
+addEventListener('pagehide',bgStop);addEventListener('blur',()=>{if(document.hidden)bgStop()});
+document.addEventListener('freeze',bgStop);addEventListener('pageshow',e=>{if(e.persisted)bgBack()});
 rUI();
 setPhase(0);D=0;lane=1;carX=0;ensureChunks();seedTraffic();requestAnimationFrame(loop);
 }
