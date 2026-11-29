@@ -98,7 +98,10 @@ h1{margin:8px 0 2px;font:400 clamp(58px,17vw,108px)/.9 'Luckiest Guy',Impact,san
 @media (max-width:600px){#sign{top:calc(var(--st) + 56px);width:min(74vw,330px)}.how{grid-template-columns:1fr 1fr;font-size:14px}}
 @media (max-height:520px) and (orientation:landscape){h1{font-size:54px}.tag{display:none}.how{display:none}#menu{align-items:center}}
 @media (prefers-reduced-motion:reduce){#vig.on{animation:none}h1{transform:none}}
-</style></head><body>
+</style>
+<!-- play stats: lwgaming.goatcounter.com -->
+<script data-goatcounter="https://lwgaming.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head><body>
 <canvas id="c" aria-label="Save 'Em game view"></canvas>
 <div id="hud">
  <div id="tl"><div id="score" class="num">0</div><div id="cash" class="num">$0</div><div id="tmr" class="num">0:00</div><span id="mode" hidden>FREEPLAY · NO COPS</span></div><div id="hRadio"><span>104.2 D-DAVE · <i id="hNow">off</i></span><button class="hb rp" aria-label="Play or pause radio">▶</button><button class="hb rn" aria-label="Next song">⏭</button></div>
@@ -594,7 +597,7 @@ const radioOn=()=>{if(!au.src||(au.paused&&!userPaused))playT(ti)};
 const kick=e=>{if(e.target&&e.target.closest&&e.target.closest('.rp,.rn,#tlist,#bDJ,#vol,#djv'))return;removeEventListener('pointerdown',kick,true);removeEventListener('keydown',kick,true);audio();radioOn()};
 addEventListener('pointerdown',kick,true);addEventListener('keydown',kick,true);
 au.src='music/'+TRK[ti][1]+'.mp3';au.volume=vol;au.play().then(()=>{removeEventListener('pointerdown',kick,true);removeEventListener('keydown',kick,true);rUI()}).catch(()=>{});
-const oldStart=start;start=function(m){oldStart(m);radioOn()};
+const oldStart=start;start=function(m){oldStart(m);radioOn();/* stats: count each run started */try{if(window.goatcounter&&goatcounter.count)goatcounter.count({path:m=='free'?'run-started-freeplay':'run-started',title:m=='free'?'Run started (freeplay)':'Run started',event:true})}catch(e){}};
 /* silence everything when the player leaves: tab hidden, app switched, browser closed or phone locked.
    (iPhones keep 'playback' audio going in the background unless we stop it.) Music picks back up on return
    unless the player had paused it themselves. */
