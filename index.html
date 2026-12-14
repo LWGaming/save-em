@@ -67,6 +67,9 @@ h1{margin:8px 0 2px;font:400 clamp(58px,17vw,108px)/.9 'Luckiest Guy',Impact,san
 .best{margin-top:10px;font-size:15px;color:#ffd9a8}
 .best b{color:#fff}
 #bFree{background:linear-gradient(#2fb66a,#137a3c);box-shadow:0 5px 0 #08401f,0 10px 20px #0008;margin-top:-4px}
+.rides{margin:0 0 6px}.rides b{display:block;font:400 18px/1 'Luckiest Guy',Impact,sans-serif;color:var(--gold);margin-bottom:6px;letter-spacing:.04em}
+#rides{display:grid;grid-template-columns:1fr 1fr;gap:8px}#rides button{min-height:50px;border-radius:14px;background:#000a;border:2px solid #ffffff30;color:#fff;font-weight:800;font-size:16px}
+#rides button.on{background:linear-gradient(#ffd34d,#e0a91c);color:#1a1200;border-color:#fff}
 .radio{background:#000b;border:2px solid #ffd34d;border-radius:14px;padding:10px 12px;margin:10px 0 0;text-align:left}
 .radio .rh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.radio .rh b{font:400 20px/1 'Luckiest Guy',Impact,sans-serif;color:#ffd34d;flex:1 1 auto}
 .rb{min-height:44px;min-width:52px;padding:0 12px;border-radius:12px;background:#d1202a;font-weight:800;font-size:16px}
@@ -124,8 +127,9 @@ h1{margin:8px 0 2px;font:400 clamp(58px,17vw,108px)/.9 'Luckiest Guy',Impact,san
  <span class="kick">S FIGUEROA ST · GAGE AVE → 108TH ST</span>
  <h1>SAVE 'EM</h1>
  <div class="ft">Featuring D-Dave the Great</div>
- <p class="tag">Roll the black two-door Caddy down the Fig. Every lady waving you down gets a ride out of there.</p>
+ <p class="tag"><span id="tagRide">Roll the black two-door Caddy down the Fig.</span> Every lady waving you down gets a ride out of there.</p>
  <div id="res"><h2 id="resT">BUSTED!</h2><div class="st"><div><b id="rScore">0</b><span>score</span></div><div><b id="rSaved">0</b><span>saved</span></div><div><b id="rCash">$0</b><span>cash</span></div><div><b id="rTime">0:00</b><span>time</span></div></div><p id="rWhere"></p><div id="post" hidden><input id="pName" maxlength="14" placeholder="Your name for the leaderboard" autocomplete="nickname" enterkeyhint="send"><button class="rb" id="pSave">POST SCORE</button><div id="pMsg"></div></div></div>
+ <div class="rides"><b>PICK YOUR RIDE</b><div id="rides"><button data-r="cad">🚗 CADILLAC</button><button data-r="jeep">🚙 GRAND CHEROKEE</button></div></div>
  <button class="big" id="bStart">START RUN</button><button class="big" id="bFree">FREEPLAY · NO COPS</button>
  <div class="how" id="how"></div>
  <div class="radio"><div class="rh"><b>104.2 D-DAVE RADIO</b><button class="rb" id="bDJ" aria-label="DJ talk on or off">DJ: ON</button><button class="rb rp" aria-label="Play or pause radio">▶ PLAY</button><button class="rb alt rn" aria-label="Next song">NEXT ⏭</button></div><div class="now" id="mNow">Tap play — it keeps going while you drive</div><div class="vol"><label for="vol">Volume</label><input id="vol" type="range" min="0" max="100" value="70"></div><div class="vol"><label for="djv">DJ level</label><input id="djv" type="range" min="0" max="100" value="40"></div><div class="tl" id="tlist"></div></div>
@@ -344,9 +348,9 @@ function ensureChunks(c){c=c==null?D:c;const i0=Math.floor((c-(walking?150:40))/
  for(const[i,g]of chunks)if(i<i0){world.remove(g);g.userData.own.forEach(o=>o.dispose());chunks.delete(i)}}
 
 /* ---------- D-Dave's black Cadillac: two-door hardtop coupe ---------- */
-const car=new T.Group();S.add(car);car.rotation.y=Math.PI;car.scale.setScalar(1.1);const body=new T.Group(),wheels=new T.Group();car.add(body,wheels);let headL,dvRef;
-{const bm=new T.MeshStandardMaterial({color:0x0b0b0e,roughness:.18,metalness:.65,emissive:0x07070a}),ch=new T.MeshStandardMaterial({color:0xe6e9ee,roughness:.1,metalness:1,emissive:0x333638}),gl=new T.MeshStandardMaterial({color:0x18212b,roughness:.08,metalness:.4,transparent:true,opacity:.22,depthWrite:false}),vin=new T.MeshStandardMaterial({color:0x17171a,roughness:.9,metalness:0}),dk=mat(0x050505),B=(w,h,d,m,x,y,z)=>bx(w,h,d,0,x,y,z,body,m);
- const ex=(pts,dep,bev,m)=>{const sh=new T.Shape();pts.forEach((p,i)=>i?sh.lineTo(p[0],p[1]):sh.moveTo(p[0],p[1]));const g=new T.ExtrudeGeometry(sh,{depth:dep,bevelEnabled:bev>0,bevelThickness:bev,bevelSize:bev,bevelSegments:2,steps:1});g.translate(0,0,-dep/2);g.rotateY(-Math.PI/2);const me=new T.Mesh(g,m);me.castShadow=true;body.add(me);return me};
+const car=new T.Group();S.add(car);car.rotation.y=Math.PI;car.scale.setScalar(1.1);const body=new T.Group(),wheels=new T.Group();car.add(body,wheels);const cadG=new T.Group(),jeepG=new T.Group(),cadW=new T.Group(),jeepW=new T.Group();body.add(cadG,jeepG);wheels.add(cadW,jeepW);let headL,dvRef;
+{const bm=new T.MeshStandardMaterial({color:0x0b0b0e,roughness:.18,metalness:.65,emissive:0x07070a}),ch=new T.MeshStandardMaterial({color:0xe6e9ee,roughness:.1,metalness:1,emissive:0x333638}),gl=new T.MeshStandardMaterial({color:0x18212b,roughness:.08,metalness:.4,transparent:true,opacity:.22,depthWrite:false}),vin=new T.MeshStandardMaterial({color:0x17171a,roughness:.9,metalness:0}),dk=mat(0x050505),B=(w,h,d,m,x,y,z)=>bx(w,h,d,0,x,y,z,cadG,m);
+ const ex=(pts,dep,bev,m)=>{const sh=new T.Shape();pts.forEach((p,i)=>i?sh.lineTo(p[0],p[1]):sh.moveTo(p[0],p[1]));const g=new T.ExtrudeGeometry(sh,{depth:dep,bevelEnabled:bev>0,bevelThickness:bev,bevelSize:bev,bevelSegments:2,steps:1});g.translate(0,0,-dep/2);g.rotateY(-Math.PI/2);const me=new T.Mesh(g,m);me.castShadow=true;(ex.p||cadG).add(me);return me};
  /* long, low three-box body: long hood, set-back cabin, long trunk deck */
  ol(ex([[-2.8,.4],[2.76,.4],[2.86,.6],[2.82,.84],[2.62,.92],[.95,.97],[-1.8,.97],[-2.72,.95],[-2.86,.78],[-2.86,.55]],1.9,.08,bm),1.04);
  /* short formal greenhouse, low roof */
@@ -362,17 +366,50 @@ const car=new T.Group();S.add(car);car.rotation.y=Math.PI;car.scale.setScalar(1.
  /* front: chrome bumper, egg-crate grille, quad headlights, hood ornament */
  B(2.1,.2,.3,ch,0,.47,2.88);B(2.1,.2,.3,ch,0,.5,-2.88);B(1.1,.32,.06,ch,0,.68,2.88);B(1.0,.24,.07,dk,0,.68,2.9);for(let k=-4;k<=4;k++)B(.025,.25,.08,ch,k*.12,.68,2.91);B(1,.025,.08,ch,0,.68,2.91);
  const hl=emat(0xfff2b8);[.64,.88].forEach(x=>{B(.2,.18,.06,hl,x,.73,2.86);B(.2,.18,.06,hl,-x,.73,2.86)});
- cy(.015,.045,.16,0,0,1.0,2.5,body,6,ch);B(.01,.02,2.4,ch,0,.975,1.6);
- sign('D-DAVE',.56,.22,'#f4f4f4','#1a3a8a',0,.72,-2.92,body,Math.PI,{b:'#1a3a8a'});B(1.4,.02,.03,dk,0,.97,-1.95);
+ cy(.015,.045,.16,0,0,1.0,2.5,cadG,6,ch);B(.01,.02,2.4,ch,0,.975,1.6);
+ sign('D-DAVE',.56,.22,'#f4f4f4','#1a3a8a',0,.72,-2.92,cadG,Math.PI,{b:'#1a3a8a'});B(1.4,.02,.03,dk,0,.97,-1.95);
  /* whitewall tyres + chrome caps */
  const hg=new T.CylinderGeometry(.2,.2,.3,14).rotateZ(Math.PI/2),wg=new T.CylinderGeometry(.38,.38,.28,18).rotateZ(Math.PI/2),ww=new T.RingGeometry(.23,.32,22).rotateY(Math.PI/2),wwm=new T.MeshBasicMaterial({color:0xf2f2ee,side:T.DoubleSide});
- [[1,1.75],[-1,1.75],[1,-1.65],[-1,-1.65]].forEach(p=>{const w=new T.Mesh(wg,mat(0x121212));w.position.set(p[0],.38,p[1]);wheels.add(w);ol(w,1.1);const r=new T.Mesh(ww,wwm);r.position.set(p[0]*1.145,.38,p[1]);wheels.add(r);const h=new T.Mesh(hg,ch);h.position.copy(w.position);h.position.x+=p[0]*.02;wheels.add(h)});
+ [[1,1.75],[-1,1.75],[1,-1.65],[-1,-1.65]].forEach(p=>{const w=new T.Mesh(wg,mat(0x121212));w.position.set(p[0],.38,p[1]);cadW.add(w);ol(w,1.1);const r=new T.Mesh(ww,wwm);r.position.set(p[0]*1.145,.38,p[1]);cadW.add(r);const h=new T.Mesh(hg,ch);h.position.copy(w.position);h.position.x+=p[0]*.02;cadW.add(h)});
  B(.5,.36,.1,mat(0x2a2020),.42,.98,-.85);B(.5,.36,.1,mat(0x2a2020),-.42,.98,-.85);
- const dv=new T.Group();dv.position.set(.42,.72,-.55);dv.scale.setScalar(.9);body.add(dv);dvRef=dv;bx(.5,.55,.3,0xf2f2f2,0,.15,0,dv);const hd=new T.Mesh(SPH,mat(0x6b4226));hd.scale.setScalar(.2);hd.position.set(0,.65,0);dv.add(hd);ol(hd,1.12);
+
+ /* ---------- Jeep Grand Cherokee: boxy 4-door SUV, sits higher, big rear glass so D-Dave shows ---------- */
+ {const jm=new T.MeshStandardMaterial({color:0x7a0f16,roughness:.22,metalness:.6,emissive:0x1a0204}),tr=mat(0x1c1c20),J=(w,h,d,m,x,y,z)=>bx(w,h,d,0,x,y,z,jeepG,m);
+  ol(J(2.0,.68,4.8,jm,0,.86,0),1.04);                 /* main body, beltline at 1.2 */
+  J(1.96,.1,1.45,jm,0,1.22,1.65);                      /* hood */
+  ex.p=jeepG;ex([[1.05,1.2],[.3,1.84],[-2.25,1.87],[-2.42,1.2]],1.8,0,gl);ex.p=null; /* glass cabin */
+  J(1.84,.09,.32,jm,0,1.9,.15);J(1.84,.09,.3,jm,0,1.9,-2.13);[1,-1].forEach(s=>J(.26,.09,2.6,jm,s*.79,1.9,-.98));J(1.34,.03,2.0,gl,0,1.9,-.98); /* roof with panoramic glass so D-Dave shows */
+  [1,-1].forEach(s=>{J(.05,.05,2.3,ch,s*.74,1.99,-1);J(.05,.08,.06,tr,s*.74,1.95,.1);J(.05,.08,.06,tr,s*.74,1.95,-2.05); /* roof rails */
+   const a=J(.08,.82,.09,jm,s*.88,1.52,.68);a.rotation.x=-.86;                 /* A pillar */
+   J(.07,.68,.12,tr,s*.9,1.54,-.55);J(.12,.68,.3,jm,s*.88,1.54,-2.28);          /* B and D pillars */
+   J(.02,.62,.03,dk,s*1.005,.86,-.55);J(.02,.62,.03,dk,s*1.005,.86,.95);J(.02,.62,.03,dk,s*1.005,.86,-1.95); /* door cuts */
+   J(.03,.04,.2,ch,s*1.02,1.08,.45);J(.03,.04,.2,ch,s*1.02,1.08,-1.1);          /* door handles */
+   J(.04,.04,3.3,ch,s*1.01,1.2,-.4);                                            /* chrome window trim */
+   [1.55,-1.55].forEach(z=>{J(.1,.14,1.2,tr,s*1.03,1.0,z);J(.1,.36,.12,tr,s*1.03,.84,z+.55);J(.1,.36,.12,tr,s*1.03,.84,z-.55)}); /* wheel-arch flares */
+   J(.06,.2,2.1,tr,s*1.03,.6,0);                                                /* rocker cladding */
+   J(.22,.14,.08,tr,s*1.1,1.36,.75);                                            /* mirrors */
+   J(.4,.1,.05,emat(0xffffff),s*.74,1.06,2.41);J(.4,.04,.06,emat(0xffb030),s*.74,.98,2.41); /* slim headlights + amber */
+   J(.5,.1,.05,emat(0xff2222),s*.68,1.12,-2.41);J(.16,.3,.05,emat(0xff2222),s*.9,1.02,-2.41)}); /* taillights */
+  /* seven-slot grille */
+  J(1.08,.36,.04,ch,0,1.0,2.41);for(let k=-3;k<=3;k++)J(.1,.28,.05,dk,k*.15,1.0,2.425);
+  J(2.06,.26,.26,tr,0,.6,2.34);J(1.2,.06,.2,ch,0,.47,2.4);J(2.06,.26,.26,tr,0,.6,-2.34); /* bumpers + skid plate */
+  J(1.6,.03,.04,ch,0,1.24,-2.42);
+  sign('D-DAVE',.56,.22,'#f4f4f4','#1a3a8a',0,.86,-2.44,jeepG,Math.PI,{b:'#1a3a8a'});
+  J(.5,.36,.1,mat(0x2a2020),.42,1.32,-.35);J(.5,.36,.1,mat(0x2a2020),-.42,1.32,-.35); /* seat backs */
+  /* big all-terrain tyres + silver alloys */
+  const tg=new T.CylinderGeometry(.44,.44,.34,18).rotateZ(Math.PI/2),rg=new T.CylinderGeometry(.27,.27,.36,12).rotateZ(Math.PI/2),am=new T.MeshStandardMaterial({color:0xb8bcc2,roughness:.25,metalness:.9});
+  [[1,1.55],[-1,1.55],[1,-1.55],[-1,-1.55]].forEach(p=>{const w=new T.Mesh(tg,mat(0x141414));w.position.set(p[0]*.98,.44,p[1]);jeepW.add(w);ol(w,1.08);const r=new T.Mesh(rg,am);r.position.copy(w.position);jeepW.add(r);for(let k=0;k<5;k++){const sp=bx(.38,.06,.06,0,0,0,0,r,dk);sp.position.x=p[0]*.19;sp.rotation.x=k*1.2566;sp.scale.set(.02,.06,.5)}})}
+  const dv=new T.Group();dv.position.set(.42,.72,-.55);dv.scale.setScalar(.9);body.add(dv);dvRef=dv;bx(.5,.55,.3,0xf2f2f2,0,.15,0,dv);const hd=new T.Mesh(SPH,mat(0x6b4226));hd.scale.setScalar(.2);hd.position.set(0,.65,0);dv.add(hd);ol(hd,1.12);
  const cap=new T.Mesh(new T.SphereGeometry(.215,14,8,0,6.28,0,1.5),mat(0xd1202a));cap.position.set(0,.68,0);dv.add(cap);bx(.3,.03,.22,0xd1202a,0,.66,.24,dv);bx(.34,.07,.05,0xf2c230,0,.66,.2,dv);[[0x1f8a3a,-.13],[0xffffff,-.09],[0xc4231f,-.05]].forEach(f=>bx(.04,.07,.015,f[0],f[1],.76,.2,dv));
  bx(.1,.1,.35,0xf2f2f2,-.22,.1,.2,dv);const sw=new T.Mesh(new T.TorusGeometry(.2,.025,6,14),mat(0x222222));sw.position.set(0,.3,.5);sw.rotation.x=1.1;dv.add(sw);
  /* head on its own pivot so D-Dave can look around */const hG=new T.Group();hG.position.set(0,.6,0);dv.add(hG);dv.children.slice().forEach(o=>{if(o!==hG&&o.position.y>.55){dv.remove(o);o.position.y-=.6;hG.add(o)}});dv.userData.head=hG;
  body.traverse(o=>{if(o.isMesh)o.castShadow=true});headL=new T.SpotLight(0xfff0c0,0,55,.6,.5,1);headL.position.set(0,1,2.9);headL.target.position.set(0,.4,18);car.add(headL,headL.target)}
+/* ---------- ride picker: 'cad' (Cadillac) or 'jeep' (Grand Cherokee) ---------- */
+const RIDES={cad:{nm:'Caddy',tag:'Roll the black two-door Caddy down the Fig.',dv:[.42,.72,-.55],crash:['Not the Caddy!','My Cadillac, bro!','Easy on the Eldorado!','Watch the chrome!']},
+ jeep:{nm:'Jeep',tag:'Roll the red Grand Cherokee down the Fig.',dv:[.42,1.0,-.02],crash:['Not the Jeep!','My Grand Cherokee, bro!','Easy on the Jeep!','Watch the paint!']}};
+let ride='cad';try{const v=localStorage.getItem('saveem_ride');if(RIDES[v])ride=v}catch(e){}
+function setRide(r){ride=RIDES[r]?r:'cad';const j=ride=='jeep';cadG.visible=cadW.visible=!j;jeepG.visible=jeepW.visible=j;dvRef.position.set(...RIDES[ride].dv);headL.position.y=j?1.1:1;
+ try{localStorage.setItem('saveem_ride',ride)}catch(e){}document.querySelectorAll('#rides button').forEach(b=>b.classList.toggle('on',b.dataset.r==ride));const t=document.getElementById('tagRide');if(t)t.textContent=RIDES[ride].tag}
 const cop=tcar(S,0,0,0,40,Math.PI,true);cop.traverse(o=>{if(o.isMesh)o.castShadow=true});
 
 /* ---------- traffic pools (visual) ---------- */
@@ -456,11 +493,12 @@ const setMute=()=>{$('bMute').textContent=muted?'✕':'♪';$('bMute').style.opa
 $('bMute').onclick=()=>{audio();muted=!muted;setMute()};
 function start(m){mode=m=='free'?'free':'run';$('mode').hidden=mode!='free';audio();reset();state='run';bodyCls();$('res').style.display='none';engineOn(true);
  msg("I'm D-Dave the Great!",1700);setTimeout(()=>state=='run'&&hint('side',H.side+' · pull up to the curb to SAVE \'EM'),1800)}
+document.querySelectorAll('#rides button').forEach(b=>b.onclick=()=>{setRide(b.dataset.r);try{tone(ride=='jeep'?220:330,.1,'triangle',.08)}catch(e){}});setRide(ride);
 $('bStart').onclick=()=>start('run');$('bFree').onclick=()=>start('free');
 
 /* ---------- core loop ---------- */
 function hitCar(o){if(inv>0)return;inv=1.2;shk=.7;slow=1;sfx.crash();for(let k=0;k<10;k++)spark(carX,.8,-2);if(o){o.hit=1;o.vx=(o.x-carX||rr(-1,1))*3;o.vy=o.kind=='tall'?0:7}
- if(mode=='free'){msg(rnd(CRASH),1300,'bad');return}if(chase>0){bust();return}chase=7.5;msg(rnd(CRASH)+' Cops on you!',1500,'bad')}
+ if(mode=='free'){msg(rnd(RIDES[ride].crash),1300,'bad');return}if(chase>0){bust();return}chase=7.5;msg(rnd(RIDES[ride].crash)+' Cops on you!',1500,'bad')}
 function bust(quit){if(state!='run')return;if(walking)leaveWalk();state='over';overT=0;engineOn(false);if(!quit){sfx.bust();msg('BUSTED!',1800,'bad')}if(mode=='free')return;chase=Math.max(chase,1);
  if(score>best){best=score;try{localStorage.setItem('saveem_best',best)}catch(e){}}if(saved>bestS){bestS=saved;try{localStorage.setItem('saveem_bests',bestS)}catch(e){}}if(runT>bestT){bestT=runT;try{localStorage.setItem('saveem_bestt',bestT)}catch(e){}}}
 function showResults(){state='done';setTimeout(lbResults,0);document.body.className='';$('res').style.display='block';$('resT').textContent=mode=='free'?'NICE RIDE!':score>=best&&score>0?'NEW BEST!':'BUSTED!';$('rScore').textContent=score.toLocaleString();$('rSaved').textContent=saved;$('rCash').textContent='$'+(cash*10).toLocaleString();$('rTime').textContent=fmtT(runT);$('bestT').textContent=fmtT(bestT);
@@ -504,7 +542,7 @@ function anim(dt,t){const wave=t/1000;
  const on=(t/160|0)%2==0;cop.userData.a.visible=on;cop.userData.b.visible=!on;
  const ct=state=='over'||state=='done'?[carX+(carX<1?2.6:-2.6),.4]:chase>0?[carX*.85,5.8]:[carX,42];cop.position.x+=(ct[0]-cop.position.x)*Math.min(1,dt*3);cop.position.z+=(ct[1]-cop.position.z)*Math.min(1,dt*(chase>0?4:1.2));
  car.position.set(carX,carY,0);const tilt=(LANES[lane]-carX)*.05;body.rotation.z=-tilt;body.rotation.x+=((carY>0?-vy*.012:duckT>0?.07:0)-body.rotation.x)*Math.min(1,dt*14);body.position.y+=((duckT>0&&carY<.05?-.06:0)-body.position.y)*Math.min(1,dt*18);
- wheels.children.forEach(w=>{w.rotation.x+=spd*dt*2.4});
+ (ride=='jeep'?jeepW:cadW).children.forEach(w=>{w.rotation.x+=spd*dt*2.4*(ride=='jeep'?.86:1)});
  const sx2=walking?wx:carX,sz2=walking?wz:0;sun.position.set(sx2-30,38,sz2-24);sun.target.position.set(sx2,0,sz2-6);}
 function camUpd(dt,t){if(state=='menu'){const a=t*.00022;cam.position.set(carX+Math.sin(a)*8.5,2.8,Math.cos(a)*8.5-1);cam.lookAt(carX,1.1,0)}
  else if(walking){const fx=Math.sin(camYaw),fz=Math.cos(camYaw),k=Math.min(1,dt*6),bk=portrait?7.5:6.2;cam.position.x+=(wx-fx*bk-cam.position.x)*k;cam.position.z+=(wz-fz*bk-cam.position.z)*k;cam.position.y+=((portrait?3.8:3.1)-cam.position.y)*k;cam.lookAt(wx+fx*3,1.6,wz+fz*3)}
@@ -548,7 +586,7 @@ function leaveWalk(){walking=false;dude.visible=false;if(dvRef)dvRef.visible=tru
 $('walkHelp').textContent=touch?'Left thumb: walk · Right thumb: look around':'W A S D walk · ← → look · E get back in';
 function toggleWalk(){if(state!='run'||mode!='free')return;
  if(!walking){if(carY>0)return;walking=true;wx=carX+(carX<2?2:-2);wz=0;wa=carX<2?Math.PI/2:-Math.PI/2;camYaw=Math.PI;dude.position.set(wx,.01,wz);dude.visible=true;dvRef.visible=false;spd=0;engineOn(false);$('bOut').textContent='GET IN';bodyCls();msg('Stretch your legs, Dave',1300,'hint');tone(330,.12,'triangle',.05)}
- else{const d=Math.hypot(wx-carX,wz);if(d>6){msg('Walk back to the Caddy · '+Math.round(d)+' m',1500,'hint');return}leaveWalk();slow=1;inv=1.5;engineOn(true);bodyCls();tone(440,.12,'triangle',.05)}}
+ else{const d=Math.hypot(wx-carX,wz);if(d>6){msg('Walk back to the '+RIDES[ride].nm+' · '+Math.round(d)+' m',1500,'hint');return}leaveWalk();slow=1;inv=1.5;engineOn(true);bodyCls();tone(440,.12,'triangle',.05)}}
 $('bOut').onclick=toggleWalk;
 const angD=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
 function collide(x,z){const R=[[carX,0,1.25,3]];for(const g of chunks.values()){const c=g.userData.col;if(!c)continue;const oz=g.position.z+world.position.z;for(const r of c)R.push([r[0],r[1]+oz,r[2],r[3]])}
