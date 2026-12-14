@@ -374,7 +374,7 @@ const car=new T.Group();S.add(car);car.rotation.y=Math.PI;car.scale.setScalar(1.
  B(.5,.36,.1,mat(0x2a2020),.42,.98,-.85);B(.5,.36,.1,mat(0x2a2020),-.42,.98,-.85);
 
  /* ---------- Jeep Grand Cherokee: boxy 4-door SUV, sits higher, big rear glass so D-Dave shows ---------- */
- {const jm=new T.MeshStandardMaterial({color:0x7a0f16,roughness:.22,metalness:.6,emissive:0x1a0204}),tr=mat(0x1c1c20),J=(w,h,d,m,x,y,z)=>bx(w,h,d,0,x,y,z,jeepG,m);
+ {const jm=new T.MeshStandardMaterial({color:0x9aa0a6,roughness:.3,metalness:.5,emissive:0x202326}),tr=mat(0x1c1c20),J=(w,h,d,m,x,y,z)=>bx(w,h,d,0,x,y,z,jeepG,m);
   ol(J(2.0,.68,4.8,jm,0,.86,0),1.04);                 /* main body, beltline at 1.2 */
   J(1.96,.1,1.45,jm,0,1.22,1.65);                      /* hood */
   ex.p=jeepG;ex([[1.05,1.2],[.3,1.84],[-2.25,1.87],[-2.42,1.2]],1.8,0,gl);ex.p=null; /* glass cabin */
@@ -406,7 +406,7 @@ const car=new T.Group();S.add(car);car.rotation.y=Math.PI;car.scale.setScalar(1.
  body.traverse(o=>{if(o.isMesh)o.castShadow=true});headL=new T.SpotLight(0xfff0c0,0,55,.6,.5,1);headL.position.set(0,1,2.9);headL.target.position.set(0,.4,18);car.add(headL,headL.target)}
 /* ---------- ride picker: 'cad' (Cadillac) or 'jeep' (Grand Cherokee) ---------- */
 const RIDES={cad:{nm:'Caddy',tag:'Roll the black two-door Caddy down the Fig.',dv:[.42,.72,-.55],crash:['Not the Caddy!','My Cadillac, bro!','Easy on the Eldorado!','Watch the chrome!']},
- jeep:{nm:'Jeep',tag:'Roll the red Grand Cherokee down the Fig.',dv:[.42,1.0,-.02],crash:['Not the Jeep!','My Grand Cherokee, bro!','Easy on the Jeep!','Watch the paint!']}};
+ jeep:{nm:'Jeep',tag:'Roll the grey Grand Cherokee down the Fig.',dv:[.42,1.0,-.02],crash:['Not the Jeep!','My Grand Cherokee, bro!','Easy on the Jeep!','Watch the paint!']}};
 let ride='cad';try{const v=localStorage.getItem('saveem_ride');if(RIDES[v])ride=v}catch(e){}
 function setRide(r){ride=RIDES[r]?r:'cad';const j=ride=='jeep';cadG.visible=cadW.visible=!j;jeepG.visible=jeepW.visible=j;dvRef.position.set(...RIDES[ride].dv);headL.position.y=j?1.1:1;
  try{localStorage.setItem('saveem_ride',ride)}catch(e){}document.querySelectorAll('#rides button').forEach(b=>b.classList.toggle('on',b.dataset.r==ride));const t=document.getElementById('tagRide');if(t)t.textContent=RIDES[ride].tag}
